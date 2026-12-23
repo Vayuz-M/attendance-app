@@ -171,10 +171,14 @@
         // 3. Toggle Logic (Red/Grey)
         function toggleAbsent(btn) {
             btn.classList.toggle('absent');
+
+            // Keep an already generated message in step with the grid
+            const outputBox = document.getElementById('outputBox');
+            if (outputBox.value) outputBox.value = buildMessage();
         }
 
         // 4. Generate Message Logic
-        function generateMessage() {
+        function buildMessage() {
             // Find all buttons that have the 'absent' class
             const absentButtons = document.querySelectorAll('.roll-btn.absent');
             
@@ -201,10 +205,14 @@
 
             message += `\n\nAbsent - ${absentCount}\nPresent - ${presentCount}\nTotal - ${totalCount}`;
 
+            return message;
+        }
+
+        function generateMessage() {
             // Show output
             const outputBox = document.getElementById('outputBox');
             outputBox.style.display = 'block';
-            outputBox.value = message;
+            outputBox.value = buildMessage();
 
             document.getElementById('copyBtn').style.display = 'block';
             
@@ -213,14 +221,20 @@
         }
 
         // 5. Copy to Clipboard Logic
-        function copyText() {
+        async function copyText() {
             const outputBox = document.getElementById('outputBox');
             outputBox.select();
             outputBox.setSelectionRange(0, 99999); // For mobile devices
 
-            navigator.clipboard.writeText(outputBox.value).then(() => {
-                alert("Message Copied!");
-            });
+            let copied;
+            try {
+                await navigator.clipboard.writeText(outputBox.value);
+                copied = true;
+            } catch {
+                // Clipboard API needs https; fall back to copying the selection
+                copied = document.execCommand('copy');
+            }
+            alert(copied ? "Message Copied!" : "Could not copy. Please select the text and copy it.");
         }
 
         // Initialize

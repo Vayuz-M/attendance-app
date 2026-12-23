@@ -155,9 +155,13 @@ function createButtons(){
 
 function toggleAbsent(btn){
     btn.classList.toggle("absent");
+
+    // Keep an already generated message in step with the grid
+    const output=document.getElementById("outputBox");
+    if(output.value) output.value=buildMessage();
 }
 
-function generateMessage(){
+function buildMessage(){
 
     const absentButtons=document.querySelectorAll(".roll-btn.absent");
 
@@ -193,23 +197,36 @@ Absent - ${absentCount}
 Present - ${presentCount}
 Total - ${totalCount}`;
 
+    return message;
+}
+
+function generateMessage(){
+
     const output=document.getElementById("outputBox");
 
     output.style.display="block";
-    output.value=message;
+    output.value=buildMessage();
 
     document.getElementById("copyBtn").style.display="block";
 
     window.scrollTo(0,document.body.scrollHeight);
 }
 
-function copyText(){
+async function copyText(){
 
     const output=document.getElementById("outputBox");
 
-    navigator.clipboard.writeText(output.value);
+    let copied;
+    try{
+        await navigator.clipboard.writeText(output.value);
+        copied=true;
+    }catch{
+        // Clipboard API needs https; fall back to copying the selection
+        output.select();
+        copied=document.execCommand("copy");
+    }
 
-    alert("Attendance copied successfully.");
+    alert(copied?"Attendance copied successfully.":"Could not copy. Please select the text and copy it.");
 }
 
 createButtons();
